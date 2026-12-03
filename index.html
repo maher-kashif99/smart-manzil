@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART MANZIL — Smart Parking Management System</title>
+<meta name="description" content="Smart Manzil lets students, faculty and visitors search live parking slots, reserve in advance, pay and get verified entry/exit — no more driving around looking for a spot.">
+<meta property="og:title" content="SMART MANZIL — Smart Parking">
+<meta property="og:description" content="Search, reserve and pay for parking slots in real time.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1200&auto=format&fit=crop">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f97316'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%23000'>P</text></svg>">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top">SMART<span>MANZIL</span></a>
+  <nav>
+    <a href="#slots">Live Slots</a><a href="#book">Book</a><a href="#my">My Bookings</a>
+    <a href="#security">Security</a><a href="#admin">Admin</a><a href="#help">Help</a>
+  </nav>
+  <div class="nav-right"><span id="dbBadge" class="badge">Checking data…</span><button class="btn small" id="userBtn">Guest</button></div>
+</header>
+
+<main id="top">
+  <!-- HERO — diagonal black/orange, inspired by the reference design -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="kicker">IT'S NEW — SMART PARKING IS HERE</p>
+      <h1>Find. Book.<br><em>Park.</em></h1>
+      <p class="lead">Real-time parking slots for universities, malls and offices. Search a free slot, reserve it before you arrive, pay cash, card or online — and drive straight in.</p>
+      <div class="hero-cta"><a class="btn" href="#slots">See Live Slots</a><a class="btn ghost" href="#book">Reserve a Slot</a></div>
+      <div class="stats"><div><strong id="statAvail">–</strong><span>Available now</span></div><div><strong id="statTotal">–</strong><span>Total slots</span></div><div><strong>2 sec</strong><span>Page load target</span></div></div>
+    </div>
+    <div class="hero-img"><img src="https://images.unsplash.com/photo-1502877338535-766e1452684a?q=80&w=1600&auto=format&fit=crop" alt="Premium car at night"></div>
+  </section>
+
+  <section class="strip">
+    <img loading="lazy" src="https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=1200&auto=format&fit=crop" alt="Cars parked in a row">
+    <img loading="lazy" src="https://images.unsplash.com/photo-1590674899484-d5640e854abe?q=80&w=1200&auto=format&fit=crop" alt="Indoor parking garage">
+    <img loading="lazy" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop" alt="Sports car on the road">
+    <img loading="lazy" src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=1200&auto=format&fit=crop" alt="Classic car front">
+  </section>
+
+  <!-- AUTH -->
+  <section class="panel" id="auth">
+    <h2>Register / Login</h2><p class="sub">Students &amp; faculty register once — one profile can hold multiple vehicles (FR-1, FR-14).</p>
+    <form id="authForm" class="grid-form">
+      <label>Full name<input required id="fName" placeholder="Kashif Ali"></label>
+      <label>Email<input required type="email" id="fEmail" placeholder="you@example.com"></label>
+      <label>Password<input required type="password" id="fPass" placeholder="••••••••"></label>
+      <label>Role<select id="fRole"><option value="driver">Driver / Student</option><option value="security">Security</option><option value="admin">Admin</option></select></label>
+      <label>Vehicle plate<input id="fPlate" placeholder="LEA-1234"></label>
+      <label>Vehicle model<input id="fModel" placeholder="Toyota Corolla"></label>
+      <button class="btn" type="submit">Register &amp; Login</button>
+      <p class="msg" id="authMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- LIVE SLOTS -->
+  <section class="panel dark" id="slots">
+    <h2>Live Parking Slots</h2><p class="sub">Real-time availability (FR-2). Filter by zone or search a free slot (FR-3).</p>
+    <div class="filters">
+      <select id="zoneFilter"><option value="">All Zones</option></select>
+      <input id="slotSearch" placeholder="Search slot code e.g. Zone A-04">
+      <button class="btn small" id="refreshSlots">Refresh</button>
+    </div>
+    <div id="zoneCards" class="cards"></div>
+    <div id="slotGrid" class="slot-grid"></div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="panel" id="book">
+    <h2>Reserve a Slot</h2><p class="sub">Pick an available slot, set your time, pay — booking confirms instantly with a notification (FR-4, FR-5, FR-7, FR-13).</p>
+    <form id="bookForm" class="grid-form">
+      <label>Slot<select required id="bSlot"></select></label>
+      <label>Vehicle plate<input required id="bPlate" placeholder="LEA-1234"></label>
+      <label>Date<input required type="date" id="bDate"></label>
+      <label>Start time<input required type="time" id="bTime" value="09:00"></label>
+      <label>Hours<input required type="number" id="bHours" min="1" max="12" value="2"></label>
+      <label>Payment<select id="bPay"><option value="cash">Cash</option><option value="card">Card</option><option value="online">Online</option></select></label>
+      <button class="btn" type="submit">Confirm Booking &amp; Pay</button>
+      <p class="msg" id="bookMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- MY BOOKINGS -->
+  <section class="panel dark" id="my">
+    <h2>My Bookings</h2><p class="sub">Your reservations and payment history. Cancel any time before your slot starts (FR-6, FR-10).</p>
+    <div id="myBookings" class="cards"></div>
+    <h3 class="mt">Notifications</h3><div id="notifs" class="list"></div>
+  </section>
+
+  <!-- SECURITY -->
+  <section class="panel" id="security">
+    <h2>Security — Gate Verification</h2><p class="sub">Verify a vehicle against its booking at entry, and confirm exit to free the slot (FR-8, FR-9, FR-10).</p>
+    <form id="gateForm" class="grid-form">
+      <label>Vehicle plate<input required id="gPlate" placeholder="LEA-1234"></label>
+      <label>Action<select id="gAction"><option value="entry">Entry — verify booking</option><option value="exit">Exit — release slot</option></select></label>
+      <button class="btn" type="submit">Verify</button><p class="msg" id="gateMsg" role="status"></p>
+    </form>
+    <div id="gateLogs" class="list mt"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="panel dark" id="admin">
+    <h2>Admin Panel</h2><p class="sub">Manage zones &amp; slots, view users and transaction reports (FR-11, FR-12). Finance reports stay hidden from security (NFR-3).</p>
+    <form id="zoneForm" class="grid-form">
+      <label>Zone name<input required id="zName" placeholder="Zone D"></label>
+      <label>Location<input id="zLoc" placeholder="Main Auditorium"></label>
+      <label>Hourly rate (Rs)<input type="number" id="zRate" value="50" min="0"></label>
+      <label>Number of slots<input type="number" id="zCount" value="8" min="1" max="50"></label>
+      <button class="btn" type="submit">Add Zone + Slots</button><p class="msg" id="zoneMsg" role="status"></p>
+    </form>
+    <div class="cards mt"><div class="card"><h3>Report</h3><p id="reportBox">—</p><button class="btn small" id="genReport">Generate Report</button></div>
+    <div class="card"><h3>Registered Users</h3><div id="userList" class="list">—</div></div></div>
+  </section>
+
+  <!-- HELP -->
+  <section class="panel" id="help">
+    <h2>Help &amp; Complaints</h2><p class="sub">Report a problem — staff respond and follow up until it is resolved (FR-15).</p>
+    <form id="helpForm" class="grid-form">
+      <label>Subject<input required id="hSubject" placeholder="Slot already occupied"></label>
+      <label>Details<input required id="hMsg" placeholder="Describe the problem…"></label>
+      <button class="btn" type="submit">Send Complaint</button><p class="msg" id="helpMsg" role="status"></p>
+    </form>
+    <div id="complaintList" class="list mt"></div>
+  </section>
+
+  <section class="gallery">
+    <h2>On the Road</h2>
+    <div class="strip">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=1200&auto=format&fit=crop" alt="Car driving on a road">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=1200&auto=format&fit=crop" alt="Red premium car">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?q=80&w=1200&auto=format&fit=crop" alt="Luxury car detail">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=1200&auto=format&fit=crop" alt="Blue BMW car">
+    </div>
+  </section>
+</main>
+<footer>SMART MANZIL — Parking Management System · Software Engineering Project · KASHIF ALI (FA24-BSE-100), BS SE, COMSATS Sahiwal · <span id="footDb"></span></footer>
+<script src="js/app.js"></script>
+</body>
+</html>
