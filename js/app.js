@@ -27,15 +27,118 @@ async function initAuth(){
 }
 function renderAuthArea(){
   const el = $('#authArea'); if(!el) return;
-  if(me){ el.innerHTML = `<span style="font-weight:600">${esc(myProfile.full_name||me.email)}</span> <a class="btn small ghost" href="${dashHome()}">Dashboard</a> <button class="btn small dark" id="logoutBtn">Logout</button>`;
+  if(me){ const nm = myProfile.full_name||me.email; const initial = esc(String(nm).trim().charAt(0).toUpperCase()||'U');
+    el.innerHTML = `<span class="auth-user"><span class="auth-avatar">${initial}</span><span class="auth-name">${esc(nm)}</span></span> <a class="btn small ghost" href="${dashHome()}">Dashboard</a> <button class="btn small dark" id="logoutBtn">Logout</button>`;
     $('#logoutBtn').onclick = async () => { await sb.auth.signOut(); location.href='index.html'; };
-  } else el.innerHTML = `<a class="btn small ghost" href="login.html">Login</a> <a class="btn small" href="register.html">Sign Up</a>`;
+  } else { el.innerHTML = `<button class="btn auth-cta" id="authOpenBtn" type="button">Login / Sign Up</button>`;
+    $('#authOpenBtn').onclick = () => openAuthModal('user'); }
   const who = $('#sideWho'); if(who && myProfile) who.textContent = `${myProfile.full_name} · ${myProfile.role.replace('_',' ')}`;
   const conn = $('#connBadge'); if(conn){ conn.textContent = sb ? 'Live database connected' : 'Database not configured'; conn.className = 'badge-conn' + (sb?'':' off'); }
 }
+/* ---------- Navbar auth popup (User / Admin / Security login + Sign Up) ---------- */
+let authMode = 'user';
+const AUTH_TITLES = { user:'Welcome Back', admin:'Administrator Login', security:'Security Login', signup:'Create Your Account' };
+const AUTH_SUBMIT = { user:'Login', admin:'Login as Administrator', security:'Login as Security', signup:'Create Account' };
+function ensureAuthModal(){
+  if(document.getElementById('authModal')) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<div class="modal auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="box">
+      <button class="auth-close" id="authClose" type="button" aria-label="Close">&times;</button>
+      <div class="eyebrow">Smart Manzil Account</div>
+      <h2 id="authTitle">Welcome Back</h2>
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" data-mode="user" class="active">User Login</button>
+        <button type="button" data-mode="admin">Admin Login</button>
+        <button type="button" data-mode="security">Security Login</button>
+        <button type="button" data-mode="signup">Sign Up</button>
+      </div>
+      <div class="msg" id="authMsg"></div>
+      <form id="authLoginForm">
+        <label>Email<input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email"></label>
+        <label>Password<input type="password" id="authPass" required placeholder="Your password" autocomplete="current-password"></label>
+        <button class="btn auth-submit" id="authLoginBtn" type="submit">Login</button>
+      </form>
+      <form id="authSignupForm" hidden>
+        <label>Full Name<input id="authName" required placeholder="Your full name" autocomplete="name"></label>
+        <label>Email<input type="email" id="authSuEmail" required placeholder="you@example.com" autocomplete="email"></label>
+        <label>Password<input type="password" id="authSuPass" required placeholder="Choose a password" autocomplete="new-password"></label>
+        <button class="btn auth-submit" id="authSignupBtn" type="submit">Create Account</button>
+      </form>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap.firstElementChild);
+  $('#authClose').onclick = closeAuthModal;
+  $('#authModal').addEventListener('click', e=>{ if(e.target.id==='authModal') closeAuthModal(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAuthModal(); });
+  $$('#authTabs button').forEach(b=>b.onclick=()=>setAuthMode(b.dataset.mode));
+  $('#authLoginForm').addEventListener('submit', authLoginSubmit);
+  $('#authSignupForm').addEventListener('submit', authSignupSubmit);
+}
+function setAuthMode(mode){
+  authMode = mode;
+  $$('#authTabs button').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  const t=$('#authTitle'); if(t) t.textContent = AUTH_TITLES[mode]||'Welcome Back';
+  const lf=$('#authLoginForm'), sf=$('#authSignupForm');
+  if(lf) lf.hidden = mode==='signup';
+  if(sf) sf.hidden = mode!=='signup';
+  const btn=$('#authLoginBtn'); if(btn) btn.textContent = AUTH_SUBMIT[mode]||'Login';
+  const m=$('#authMsg'); if(m){ m.className='msg'; m.textContent=''; }
+}
+function openAuthModal(mode='user'){
+  ensureAuthModal(); setAuthMode(mode);
+  $('#authModal').classList.add('open');
+  const f = mode==='signup' ? $('#authName') : $('#authEmail'); if(f) setTimeout(()=>f.focus(),50);
+}
+function closeAuthModal(){ const m=$('#authModal'); if(m) m.classList.remove('open'); }
+async function loadSessionProfile(){
+  if(!sb) return;
+  const { data } = await sb.auth.getSession();
+  if(data?.session){ const u=data.session.user; me=u;
+    const { data: prof } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+    myProfile = prof ? { ...prof, role: roleNorm(prof.role) } : { id:u.id, full_name: u.user_metadata?.full_name||u.email, email:u.email, role: roleNorm(u.user_metadata?.role) };
+  }
+}
+async function authLoginSubmit(e){
+  e.preventDefault();
+  if(!sb) return msg('authMsg','Database is not configured. Please try again later.','err');
+  const btn=$('#authLoginBtn'); const original=btn.textContent;
+  btn.disabled=true; btn.textContent='Please wait…';
+  const { error } = await sb.auth.signInWithPassword({ email:$('#authEmail').value.trim(), password:$('#authPass').value });
+  if(error){ btn.disabled=false; btn.textContent=original; return msg('authMsg','Sign-in failed: '+error.message,'err'); }
+  await loadSessionProfile();
+  const role = myProfile?.role || 'user';
+  const reject = async text => { await sb.auth.signOut(); me=null; myProfile=null; renderAuthArea(); btn.disabled=false; btn.textContent=original; msg('authMsg',text,'err'); };
+  if(authMode==='admin' && !['admin','super_admin'].includes(role)) return reject('This account is not an administrator account.');
+  if(authMode==='security' && !['security','admin','super_admin'].includes(role)) return reject('This account is not a security staff account.');
+  msg('authMsg','Login successful. Redirecting…','ok');
+  const next = new URLSearchParams(location.search).get('next');
+  let target = next || dashHome();
+  if(authMode==='admin') target = 'admin.html';
+  if(authMode==='security') target = 'security.html';
+  const here = location.pathname.split('/').pop() || 'index.html';
+  setTimeout(()=>{ if(here===target){ closeAuthModal(); renderAuthArea(); } else location.href = target; }, 400);
+}
+async function authSignupSubmit(e){
+  e.preventDefault();
+  if(!sb) return msg('authMsg','Database is not configured. Please try again later.','err');
+  const btn=$('#authSignupBtn'); btn.disabled=true; btn.textContent='Please wait…';
+  const name=$('#authName').value.trim(), email=$('#authSuEmail').value.trim();
+  const { data, error } = await sb.auth.signUp({ email, password:$('#authSuPass').value, options:{ data:{ full_name:name, role:'user' } } });
+  if(error){ btn.disabled=false; btn.textContent='Create Account'; return msg('authMsg','Registration failed: '+error.message,'err'); }
+  if(data.user){ try{ await sb.from('profiles').insert({ id:data.user.id, full_name:name, email, role:'user' }); }catch(err){} }
+  if(data.session){ await loadSessionProfile(); renderAuthArea(); msg('authMsg','Account created. Redirecting…','ok');
+    setTimeout(()=>location.href='dashboard.html',700);
+  } else { btn.disabled=false; btn.textContent='Create Account'; msg('authMsg','Account created. Please log in.','ok'); setAuthMode('user'); }
+}
+function maybeOpenAuthFromQuery(){
+  if(me) return;
+  const mode = new URLSearchParams(location.search).get('auth');
+  if(mode && ['user','admin','security','signup'].includes(mode)) openAuthModal(mode);
+}
 function dashHome(){ if(isAdmin()) return 'admin.html'; if(myProfile?.role==='security') return 'security.html'; return 'dashboard.html'; }
 function guard(roles){
-  if(!me){ location.href='login.html?next='+encodeURIComponent(location.pathname.split('/').pop()); return false; }
+  if(!me){ location.href='index.html?auth=user&next='+encodeURIComponent(location.pathname.split('/').pop()); return false; }
   if(roles && !roles.includes(myProfile.role)){ document.querySelector('.main, main').innerHTML = '<div class="empty"><h3>Access restricted</h3><p>Your account role does not have permission to view this page.</p></div>'; return false; }
   return true;
 }
@@ -82,7 +185,7 @@ async function renderSlotsPage(){
   const draw=()=>{ const zone=zf?.value||'', type=tf?.value||'', st=sf?.value||'', query=(q?.value||'').toLowerCase();
     const list=slots.filter(s=>(!zone||s.zone_name===zone)&&(!type||(s.vehicle_type||'car')===type)&&(!st||s.status===st)&&(!query||s.code.toLowerCase().includes(query)));
     $('#slotGrid').innerHTML = list.map(s=>`<div class="slot ${s.status}" data-code="${esc(s.code)}">${esc(s.code)}<small>${esc(s.zone_name)} · ${s.status}</small></div>`).join('') || '<div class="empty">No slots match your filters.</div>';
-    $$('#slotGrid .slot.available').forEach(el=>el.onclick=()=>{ location.href = me ? `book.html?slot=${encodeURIComponent(el.dataset.code)}` : 'login.html'; });
+    $$('#slotGrid .slot.available').forEach(el=>el.onclick=()=>{ location.href = me ? `book.html?slot=${encodeURIComponent(el.dataset.code)}` : 'index.html?auth=user'; });
     const c=$('#availCount'); if(c) c.textContent = slots.filter(s=>s.status==='available').length + ' slots available now';
   };
   [zf,tf,sf].forEach(e=>e&&e.addEventListener('change',draw)); q&&q.addEventListener('input',draw); draw();
@@ -357,7 +460,8 @@ async function renderSecurity(){
 }
 /* ---------- Boot ---------- */
 (async function(){
-  await initAuth(); initAuthForms();
+  ensureAuthModal();
+  await initAuth(); initAuthForms(); maybeOpenAuthFromQuery();
   const map={ home:renderHomeStats, locations:renderHomeStats, slots:renderSlotsPage, dashboard:renderUserDash, book:renderBook,
     mybookings:renderMyBookings, history:renderMyBookings, details:renderBookingDetails, vehicles:renderVehicles, payments:renderPayments,
     notifications:renderNotifications, complaints:renderComplaints, profile:renderProfile,
