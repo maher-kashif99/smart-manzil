@@ -49,6 +49,21 @@ header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);ba
 .btn.danger{background:var(--red);color:#fff}
 .btn.grey{background:var(--grey);color:#fff}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+/* Navbar auth — one prominent Login / Sign Up button + logged-in state */
+#authArea{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.btn.auth-cta{padding:13px 28px;font-size:.95rem;border-radius:99px;white-space:nowrap;box-shadow:0 6px 18px rgba(163,230,53,.45)}
+.auth-user{display:flex;align-items:center;gap:8px;font-weight:600}
+.auth-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#14161a;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+/* Auth popup modal — Zenith style: white card, lime accents, bold heading */
+.auth-modal .box{position:relative;max-width:440px}
+.auth-modal h2{margin-top:2px}
+.auth-close{position:absolute;top:8px;right:12px;background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;color:var(--muted);min-width:42px;min-height:42px;border-radius:8px}
+.auth-close:hover{color:var(--ink);background:var(--bg2)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}
+.auth-tabs button{padding:11px 8px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:700;cursor:pointer;font-size:.88rem;color:var(--ink);transition:.15s}
+.auth-tabs button:hover{border-color:var(--accent)}
+.auth-tabs button.active{background:var(--accent);border-color:var(--accent);color:#14161a}
+.auth-submit{width:100%;margin-top:16px;padding:13px}
 /* Hero — Zenith flow: light, huge image right, bold headline left */
 .hero{position:relative;background:linear-gradient(180deg,#ffffff,#f2f4f5);overflow:hidden;padding:56px 0 0}
 .hero .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center;position:relative;z-index:1}
@@ -158,6 +173,9 @@ footer.site a:hover{color:var(--accent)}
   .formcard{padding:20px}
   .modal .box{padding:20px}
   .btn.small{padding:9px 14px}
+  .btn.auth-cta{padding:10px 18px;font-size:.86rem}
+  #authArea{gap:6px}
+  .auth-name{display:none}
   .stat{flex:1 1 40%}
 }
 /* ---------- Small phones (<=480px, ~375px class) ---------- */
