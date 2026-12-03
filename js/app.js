@@ -33,7 +33,6 @@ function renderAuthArea(){
   } else { el.innerHTML = `<button class="btn auth-cta" id="authOpenBtn" type="button">Login / Sign Up</button>`;
     $('#authOpenBtn').onclick = () => openAuthModal('user'); }
   const who = $('#sideWho'); if(who && myProfile) who.textContent = `${myProfile.full_name} · ${myProfile.role.replace('_',' ')}`;
-  const conn = $('#connBadge'); if(conn){ conn.textContent = sb ? 'Live database connected' : 'Database not configured'; conn.className = 'badge-conn' + (sb?'':' off'); }
 }
 /* ---------- Navbar auth popup (User / Admin / Security login + Sign Up) ---------- */
 let authMode = 'user';
