@@ -59,3 +59,9 @@ footer{padding:22px;text-align:center;color:var(--muted);border-top:3px solid va
 .strip img{transition:.3s}.strip img:hover{filter:brightness(1.15)}
 @media(max-width:820px){.auth-wrap{grid-template-columns:1fr}}
 .tabs{display:flex;gap:8px}.linkcard{text-decoration:none}.linkcard:hover{border-color:var(--amber)}
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-back[hidden]{display:none}
+.modal-card{position:relative;background:#17171a;border:1px solid #333;border-top:5px solid var(--orange);border-radius:18px;padding:26px;width:min(430px,100%);display:grid;gap:13px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .18s ease-out}
+.modal-card form{display:grid;gap:12px}.modal-card form[hidden]{display:none}
+.modal-x{position:absolute;top:8px;right:12px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
