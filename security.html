@@ -6,18 +6,18 @@
 <script src="js/config.js"></script><title>Security Login — SMART MANZIL</title><meta name="description" content="Security staff login and gate verification."></head><body><header class="nav"><a class="logo" href="index.html">SMART<span>MANZIL</span></a>
 <nav><a href="index.html">Home</a><a href="slots.html">Live Slots</a><a href="book.html">Book</a><a href="mybookings.html">My Bookings</a><a href="help.html">Help</a></nav>
 <div class="nav-right"><span class="badge" id="dbBadge">…</span><span class="badge" id="userBtn">Guest</span><button class="btn small" id="logoutBtn" hidden>Logout</button></div></header>
-<section class="page-hero"><h1>Security <em>Gate</em></h1><p>Ye page sirf security staff ke liye hai — pehle security account se login karo.</p></section>
+<section class="page-hero"><h1>Security <em>Gate</em></h1><p>This page is for security staff only. Please sign in with the security account.</p></section>
 <main class="auth-wrap">
 <form id="secLoginForm" class="auth-card"><h2>Security Login</h2>
-<label>Security email<input required type="email" id="sEmail" placeholder="security@smartmanzil.com"></label>
+<label>Security email<input required type="email" id="sEmail" placeholder="Email address"></label>
 <label>Password<input required type="password" id="sPass" placeholder="••••••••"></label>
 <button class="btn big" type="submit">Login to Gate</button>
 <p class="msg" id="secLoginMsg" role="status"></p>
-<p class="hint">Security account: security@smartmanzil.com</p></form>
+</form>
 <section id="gatePanel" class="admin-panel" hidden><h2>Gate Verification</h2>
 <form id="gateForm" class="grid-form">
 <label>Vehicle plate<input required id="gPlate" placeholder="LEA-1234"></label>
 <label>Action<select id="gAction"><option value="entry">Entry — verify booking</option><option value="exit">Exit — release slot</option></select></label>
 <button class="btn" type="submit">Verify</button><p class="msg" id="gateMsg" role="status"></p></form>
-<h3 class="mt">Recent Gate Activity</h3><div id="gateLogs" class="list"></div></section></main><footer>SMART MANZIL — Parking Management System · COMSATS Sahiwal · <span id="footDb"></span> · Staff: <a href="admin.html" style="color:var(--amber)">Admin</a> · <a href="security.html" style="color:var(--amber)">Security</a></footer>
+<h3 class="mt">Recent Gate Activity</h3><div id="gateLogs" class="list"></div></section></main><footer>SMART MANZIL — Smart Parking Management System · <span id="footDb"></span> · Staff: <a href="admin.html" style="color:var(--amber)">Admin</a> · <a href="security.html" style="color:var(--amber)">Security</a></footer>
 <script src="js/app.js"></script></body></html>

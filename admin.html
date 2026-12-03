@@ -6,14 +6,14 @@
 <script src="js/config.js"></script><title>Admin Login — SMART MANZIL</title><meta name="description" content="Smart Manzil admin login and panel — zones, slots, users, reports."></head><body><header class="nav"><a class="logo" href="index.html">SMART<span>MANZIL</span></a>
 <nav><a href="index.html">Home</a><a href="slots.html">Live Slots</a><a href="book.html">Book</a><a href="mybookings.html">My Bookings</a><a href="help.html">Help</a></nav>
 <div class="nav-right"><span class="badge" id="dbBadge">…</span><span class="badge" id="userBtn">Guest</span><button class="btn small" id="logoutBtn" hidden>Logout</button></div></header>
-<section class="page-hero"><h1>Admin <em>Panel</em></h1><p>Ye page sirf admin ke liye hai — pehle admin account se login karo.</p></section>
+<section class="page-hero"><h1>Admin <em>Panel</em></h1><p>This page is for the administrator only. Please sign in with the admin account.</p></section>
 <main class="auth-wrap">
 <form id="adminLoginForm" class="auth-card"><h2>Admin Login</h2>
-<label>Admin email<input required type="email" id="aEmail" placeholder="admin@smartmanzil.com"></label>
+<label>Admin email<input required type="email" id="aEmail" placeholder="Email address"></label>
 <label>Password<input required type="password" id="aPass" placeholder="••••••••"></label>
 <button class="btn big" type="submit">Login to Panel</button>
 <p class="msg" id="adminLoginMsg" role="status"></p>
-<p class="hint">Admin account Supabase par bana hua hai: admin@smartmanzil.com</p></form>
+</form>
 <section id="adminPanel" class="admin-panel" hidden><h2>Manage Zones & Slots</h2>
 <form id="zoneForm" class="grid-form">
 <label>Zone name<input required id="zName" placeholder="Zone D"></label>
@@ -25,5 +25,5 @@
 <div class="card"><h3>Transaction Report</h3><p id="reportBox">—</p><button class="btn small" id="genReport" type="button">Generate Report</button></div>
 <div class="card"><h3>Registered Users</h3><div id="userList" class="list">—</div></div>
 <div class="card"><h3>All Bookings</h3><div id="allBookings" class="list">—</div></div>
-</div></section></main><footer>SMART MANZIL — Parking Management System · COMSATS Sahiwal · <span id="footDb"></span> · Staff: <a href="admin.html" style="color:var(--amber)">Admin</a> · <a href="security.html" style="color:var(--amber)">Security</a></footer>
+</div></section></main><footer>SMART MANZIL — Smart Parking Management System · <span id="footDb"></span> · Staff: <a href="admin.html" style="color:var(--amber)">Admin</a> · <a href="security.html" style="color:var(--amber)">Security</a></footer>
 <script src="js/app.js"></script></body></html>
