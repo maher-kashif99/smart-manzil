@@ -1,5 +1,5 @@
 // SMART MANZIL — Supabase configuration
-// Project: smart-manzil (maher-kashif99's Org, Singapore ap-southeast-1)
+// Project: smart-manzil (Singapore region)
 // The anon key is a public client key — safe in frontend code when RLS policies are set.
 window.SMART_MANZIL_CONFIG = {
   SUPABASE_URL: "https://mqoujiemgjlqqmvkalwp.supabase.co",
