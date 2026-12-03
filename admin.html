@@ -1,48 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Login — SMART MANZIL</title>
-<meta name="description" content="Smart Manzil admin panel — manage parking zones, slots, users and transaction reports.">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f97316'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%23000'>P</text></svg>">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js"></script>
-</head>
-<body>
-<header class="nav"><a class="logo" href="index.html">SMART<span>MANZIL</span></a>
-<nav><a href="index.html#slots">Live Slots</a><a href="login.html">User Login</a><a href="security.html">Security</a><a href="admin.html">Admin</a></nav>
-<div class="nav-right"><span class="badge" id="dbBadge">…</span><span class="badge" id="userBtn">Guest</span></div></header>
-
-<section class="page-hero admin-hero"><h1>Admin <em>Panel</em></h1><p>Zones, slots, users aur reports — sirf authorized admin ke liye.</p></section>
-
+<script src="js/config.js"></script><title>Admin Login — SMART MANZIL</title><meta name="description" content="Smart Manzil admin login and panel — zones, slots, users, reports."></head><body><header class="nav"><a class="logo" href="index.html">SMART<span>MANZIL</span></a>
+<nav><a href="index.html">Home</a><a href="slots.html">Live Slots</a><a href="book.html">Book</a><a href="mybookings.html">My Bookings</a><a href="help.html">Help</a><a href="security.html">Security</a><a href="admin.html">Admin</a></nav>
+<div class="nav-right"><span class="badge" id="dbBadge">…</span><span class="badge" id="userBtn">Guest</span><button class="btn small" id="logoutBtn" hidden>Logout</button></div></header>
+<section class="page-hero"><h1>Admin <em>Panel</em></h1><p>Ye page sirf admin ke liye hai — pehle admin account se login karo.</p></section>
 <main class="auth-wrap">
-  <form id="adminLoginForm" class="auth-card">
-    <h2>Admin Login</h2>
-    <label>Admin email<input required type="email" id="aEmail" placeholder="admin@smartmanzil.pk"></label>
-    <label>Password<input required type="password" id="aPass" placeholder="••••••••"></label>
-    <button class="btn big" type="submit">Login to Panel</button>
-    <p class="msg" id="adminLoginMsg" role="status"></p>
-    <p class="hint">Demo: admin@smartmanzil.pk / admin123</p>
-  </form>
-
-  <section id="adminPanel" class="admin-panel" hidden>
-    <h2>Manage Zones &amp; Slots</h2>
-    <form id="zoneForm" class="grid-form">
-      <label>Zone name<input required id="zName" placeholder="Zone D"></label>
-      <label>Location<input id="zLoc" placeholder="Main Auditorium"></label>
-      <label>Hourly rate (Rs)<input type="number" id="zRate" value="50" min="0"></label>
-      <label>Number of slots<input type="number" id="zCount" value="8" min="1" max="50"></label>
-      <button class="btn" type="submit">Add Zone + Slots</button><p class="msg" id="zoneMsg" role="status"></p>
-    </form>
-    <div class="cards mt">
-      <div class="card"><h3>Transaction Report</h3><p id="reportBox">—</p><button class="btn small" id="genReport">Generate Report</button></div>
-      <div class="card"><h3>Registered Users</h3><div id="userList" class="list">—</div></div>
-      <div class="card"><h3>All Bookings</h3><div id="allBookings" class="list">—</div></div>
-    </div>
-    <button class="btn ghost mt" id="adminLogout">Logout Admin</button>
-  </section>
-</main>
-<footer>SMART MANZIL — Admin · Finance reports are admin-only (NFR-3) · <span id="footDb"></span></footer>
-<script src="js/app.js"></script>
-</body></html>
+<form id="adminLoginForm" class="auth-card"><h2>Admin Login</h2>
+<label>Admin email<input required type="email" id="aEmail" placeholder="admin@smartmanzil.com"></label>
+<label>Password<input required type="password" id="aPass" placeholder="••••••••"></label>
+<button class="btn big" type="submit">Login to Panel</button>
+<p class="msg" id="adminLoginMsg" role="status"></p>
+<p class="hint">Admin account Supabase par bana hua hai: admin@smartmanzil.com</p></form>
+<section id="adminPanel" class="admin-panel" hidden><h2>Manage Zones & Slots</h2>
+<form id="zoneForm" class="grid-form">
+<label>Zone name<input required id="zName" placeholder="Zone D"></label>
+<label>Location<input id="zLoc" placeholder="Main Auditorium"></label>
+<label>Hourly rate (Rs)<input type="number" id="zRate" value="50" min="0"></label>
+<label>Number of slots<input type="number" id="zCount" value="8" min="1" max="50"></label>
+<button class="btn" type="submit">Add Zone + Slots</button><p class="msg" id="zoneMsg" role="status"></p></form>
+<div class="cards mt">
+<div class="card"><h3>Transaction Report</h3><p id="reportBox">—</p><button class="btn small" id="genReport" type="button">Generate Report</button></div>
+<div class="card"><h3>Registered Users</h3><div id="userList" class="list">—</div></div>
+<div class="card"><h3>All Bookings</h3><div id="allBookings" class="list">—</div></div>
+</div></section></main><footer>SMART MANZIL — Parking Management System · COMSATS Sahiwal · <span id="footDb"></span></footer>
+<script src="js/app.js"></script></body></html>

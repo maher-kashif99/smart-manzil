@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f97316'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%23000'>P</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script><title>Live Slots — SMART MANZIL</title><meta name="description" content="Real-time parking slot availability by zone."></head><body><header class="nav"><a class="logo" href="index.html">SMART<span>MANZIL</span></a>
+<nav><a href="index.html">Home</a><a href="slots.html">Live Slots</a><a href="book.html">Book</a><a href="mybookings.html">My Bookings</a><a href="help.html">Help</a><a href="security.html">Security</a><a href="admin.html">Admin</a></nav>
+<div class="nav-right"><span class="badge" id="dbBadge">…</span><span class="badge" id="userBtn">Guest</span><button class="btn small" id="logoutBtn" hidden>Logout</button></div></header>
+<main class="panel dark"><h2>Live Parking Slots</h2><p class="sub">Real-time availability (Supabase se live). Zone filter ya slot search use karo.</p>
+<div class="filters"><select id="zoneFilter"><option value="">All Zones</option></select><input id="slotSearch" placeholder="Search slot code e.g. Zone A-04"><button class="btn small" id="refreshSlots">Refresh</button></div>
+<div id="zoneCards" class="cards"></div><div id="slotGrid" class="slot-grid"></div>
+<p class="mt"><a class="btn" href="book.html">Book a Slot →</a></p></main><footer>SMART MANZIL — Parking Management System · KASHIF ALI (FA24-BSE-100), BS SE, COMSATS Sahiwal · <span id="footDb"></span></footer>
+<script src="js/app.js"></script></body></html>
