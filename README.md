@@ -1,6 +1,6 @@
 # SMART MANZIL — Parking Management System
 
-Premium black/orange diagonal design (inspired by Kashif's reference image), car photography throughout, built from `SMART_MANZIL_project_SE.docx`.
+Premium black/orange diagonal design with car photography throughout.
 
 ## Run
 Open `index.html` in a browser, or: `npx serve .` / `python3 -m http.server 8000`
