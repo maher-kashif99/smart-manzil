@@ -20,7 +20,7 @@
   <a class="logo" href="#top">SMART<span>MANZIL</span></a>
   <nav>
     <a href="#slots">Live Slots</a><a href="#book">Book</a><a href="#my">My Bookings</a>
-    <a href="#security">Security</a><a href="#admin">Admin</a><a href="#help">Help</a>
+    <a href="login.html">Login</a><a href="security.html">Security</a><a href="admin.html">Admin</a><a href="#help">Help</a>
   </nav>
   <div class="nav-right"><span id="dbBadge" class="badge">Checking data…</span><button class="btn small" id="userBtn">Guest</button></div>
 </header>
@@ -45,19 +45,10 @@
     <img loading="lazy" src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=1200&auto=format&fit=crop" alt="Classic car front">
   </section>
 
-  <!-- AUTH -->
-  <section class="panel" id="auth">
-    <h2>Register / Login</h2><p class="sub">Students &amp; faculty register once — one profile can hold multiple vehicles (FR-1, FR-14).</p>
-    <form id="authForm" class="grid-form">
-      <label>Full name<input required id="fName" placeholder="Kashif Ali"></label>
-      <label>Email<input required type="email" id="fEmail" placeholder="you@example.com"></label>
-      <label>Password<input required type="password" id="fPass" placeholder="••••••••"></label>
-      <label>Role<select id="fRole"><option value="driver">Driver / Student</option><option value="security">Security</option><option value="admin">Admin</option></select></label>
-      <label>Vehicle plate<input id="fPlate" placeholder="LEA-1234"></label>
-      <label>Vehicle model<input id="fModel" placeholder="Toyota Corolla"></label>
-      <button class="btn" type="submit">Register &amp; Login</button>
-      <p class="msg" id="authMsg" role="status"></p>
-    </form>
+  <!-- LOGIN CTA -->
+  <section class="panel cta-band">
+    <div><h2>Apna account hai?</h2><p class="sub">Login karke slot book karo — ya pehli dafa register karo, ek profile par kai vehicles.</p></div>
+    <div class="cta-btns"><a class="btn" href="login.html">User Login / Register</a><a class="btn ghost" href="admin.html">Admin Login</a><a class="btn ghost" href="security.html">Security Login</a></div>
   </section>
 
   <!-- LIVE SLOTS -->
@@ -92,31 +83,6 @@
     <h2>My Bookings</h2><p class="sub">Your reservations and payment history. Cancel any time before your slot starts (FR-6, FR-10).</p>
     <div id="myBookings" class="cards"></div>
     <h3 class="mt">Notifications</h3><div id="notifs" class="list"></div>
-  </section>
-
-  <!-- SECURITY -->
-  <section class="panel" id="security">
-    <h2>Security — Gate Verification</h2><p class="sub">Verify a vehicle against its booking at entry, and confirm exit to free the slot (FR-8, FR-9, FR-10).</p>
-    <form id="gateForm" class="grid-form">
-      <label>Vehicle plate<input required id="gPlate" placeholder="LEA-1234"></label>
-      <label>Action<select id="gAction"><option value="entry">Entry — verify booking</option><option value="exit">Exit — release slot</option></select></label>
-      <button class="btn" type="submit">Verify</button><p class="msg" id="gateMsg" role="status"></p>
-    </form>
-    <div id="gateLogs" class="list mt"></div>
-  </section>
-
-  <!-- ADMIN -->
-  <section class="panel dark" id="admin">
-    <h2>Admin Panel</h2><p class="sub">Manage zones &amp; slots, view users and transaction reports (FR-11, FR-12). Finance reports stay hidden from security (NFR-3).</p>
-    <form id="zoneForm" class="grid-form">
-      <label>Zone name<input required id="zName" placeholder="Zone D"></label>
-      <label>Location<input id="zLoc" placeholder="Main Auditorium"></label>
-      <label>Hourly rate (Rs)<input type="number" id="zRate" value="50" min="0"></label>
-      <label>Number of slots<input type="number" id="zCount" value="8" min="1" max="50"></label>
-      <button class="btn" type="submit">Add Zone + Slots</button><p class="msg" id="zoneMsg" role="status"></p>
-    </form>
-    <div class="cards mt"><div class="card"><h3>Report</h3><p id="reportBox">—</p><button class="btn small" id="genReport">Generate Report</button></div>
-    <div class="card"><h3>Registered Users</h3><div id="userList" class="list">—</div></div></div>
   </section>
 
   <!-- HELP -->
