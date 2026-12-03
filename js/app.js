@@ -24,8 +24,6 @@ async function syncSession(){
   try{ const { data } = await sb.auth.getSession();
     if(data?.session){ const u=data.session.user; user={id:u.id, email:u.email, name:u.user_metadata?.full_name||u.email, role:u.user_metadata?.role||'driver'}; save(); }
   }catch(e){}
-  // ENTRY GATE: website opens on login page until the user is signed in
-  if(!user && !PUBLIC_PAGES.includes(PAGE)) location.replace('login.html');
 }
 async function loadFromSupabase(){
   if(!sb) return;
@@ -121,11 +119,11 @@ on('#secLoginForm','submit', async e=>{ e.preventDefault();
     user={id:u.id, email, name:'Security', role:'security'}; save(); render(); $('#secLoginMsg').textContent='Security login successful — gate khul gaya hai.';
   }
 });
-on('#logoutBtn','click', async ()=>{ if(sb){ try{ await sb.auth.signOut(); }catch(e){} } user=null; save(); location.href='login.html'; });
+on('#logoutBtn','click', async ()=>{ if(sb){ try{ await sb.auth.signOut(); }catch(e){} } user=null; save(); location.href='index.html'; });
 
 // BOOKING
 on('#bookForm','submit', async e=>{ e.preventDefault();
-  if(!user){ location.href='login.html'; return; }
+  if(!user){ openAuth(); $('#bookMsg').textContent='Pehle upar wale Login / Sign Up button se login karo — popup khul gaya hai.'; return; }
   const code=$('#bSlot').value, slot=slots.find(s=>s.code===code); if(!slot){ $('#bookMsg').textContent='No available slot selected.'; return; }
   const zone=zones.find(z=>z.name===slot.zone_name); const hours=+$('#bHours').value; const amount=(zone?.hourly_rate||50)*hours;
   const b={id:Date.now(), user_email:user.email, vehicle_plate:$('#bPlate').value.trim().toUpperCase(), slot_code:code, zone_name:slot.zone_name, date:$('#bDate').value, start_time:$('#bTime').value, hours, amount, payment_method:$('#bPay').value, payment_status:'paid', status:'active'};
@@ -164,3 +162,63 @@ on('#refreshSlots','click', async ()=>{ await loadFromSupabase(); render(); });
 on('#slotSearch','input', render); on('#zoneFilter','change', render);
 if($('#bDate')) $('#bDate').value = new Date().toISOString().slice(0,10);
 (async()=>{ await syncSession(); await loadFromSupabase(); render(); })();
+
+// ===== AUTH POPUP (navbar Login / Sign Up button -> modal) =====
+function buildAuth(){
+  const navRight = document.querySelector('.nav-right');
+  if(navRight && !$('#authOpenBtn')){
+    const b=document.createElement('button'); b.className='btn small'; b.id='authOpenBtn'; b.textContent='Login / Sign Up';
+    b.addEventListener('click', openAuth); navRight.appendChild(b);
+  }
+  if($('#authModal')) return;
+  const m=document.createElement('div'); m.id='authModal'; m.className='modal-back'; m.hidden=true;
+  m.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true" aria-label="Login or Sign Up">
+    <button class="modal-x" id="authClose" aria-label="Close">×</button>
+    <div class="logo" style="margin-bottom:6px">SMART<span>MANZIL</span></div>
+    <div class="tabs"><button class="btn small" id="mTabSignup" type="button">Sign Up</button><button class="btn small ghost" id="mTabLogin" type="button">Login</button></div>
+    <form id="mSignupForm">
+      <label>Full name<input required id="mSuName" placeholder="Kashif Ali"></label>
+      <label>Email<input required type="email" id="mSuEmail" placeholder="you@example.com"></label>
+      <label>Password<input required type="password" id="mSuPass" placeholder="Kam az kam 6 characters"></label>
+      <label>Vehicle plate (optional)<input id="mSuPlate" placeholder="LEA-1234"></label>
+      <button class="btn big" type="submit">Create My Account</button>
+      <p class="msg" id="mSuMsg" role="status"></p>
+    </form>
+    <form id="mLoginForm" hidden>
+      <label>Email<input required type="email" id="mLiEmail" placeholder="you@example.com"></label>
+      <label>Password<input required type="password" id="mLiPass" placeholder="••••••••"></label>
+      <button class="btn big" type="submit">Login</button>
+      <p class="msg" id="mLiMsg" role="status"></p>
+    </form>
+    <p class="hint">Ye sirf users ke liye hai. Admin aur Security ke login un ke alag pages par hain (neeche footer mein).</p>
+  </div>`;
+  document.body.appendChild(m);
+  $('#authClose').addEventListener('click', closeAuth);
+  m.addEventListener('click', e=>{ if(e.target===m) closeAuth(); });
+  $('#mTabSignup').addEventListener('click', ()=>{ $('#mSignupForm').hidden=false; $('#mLoginForm').hidden=true; });
+  $('#mTabLogin').addEventListener('click', ()=>{ $('#mSignupForm').hidden=true; $('#mLoginForm').hidden=false; });
+  $('#mSignupForm').addEventListener('submit', async e=>{ e.preventDefault();
+    const name=$('#mSuName').value.trim(), email=$('#mSuEmail').value.trim(), pw=$('#mSuPass').value;
+    if(sb){
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options:{ data:{ full_name:name, role:'driver' } } });
+      if(error){ $('#mSuMsg').textContent='Error: ' + error.message; return; }
+      if(data.user){ try{ await sb.from('profiles').insert({id:data.user.id, full_name:name, email, role:'driver'}); }catch(err){}
+        if($('#mSuPlate').value){ try{ await sb.from('vehicles').insert({user_email:email, plate:$('#mSuPlate').value.trim()}); }catch(err){} } }
+      if(data.session){ user={id:data.user.id, name, email, role:'driver'}; save(); render(); closeAuth(); alert('Account ban gaya — welcome, ' + name + '!'); }
+      else $('#mSuMsg').textContent='Account ban gaya — ab Login tab se login karo.';
+    } else { user={name, email, role:'driver'}; save(); render(); closeAuth(); }
+  });
+  $('#mLoginForm').addEventListener('submit', async e=>{ e.preventDefault();
+    const email=$('#mLiEmail').value.trim(), pw=$('#mLiPass').value;
+    if(sb){
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+      if(error){ $('#mLiMsg').textContent='Login nahi hua: ' + error.message; return; }
+      const u=data.user; user={id:u.id, email:u.email, name:u.user_metadata?.full_name||u.email, role:u.user_metadata?.role||'driver'}; save(); render(); closeAuth();
+    } else { user={name:email, email, role:'driver'}; save(); render(); closeAuth(); }
+  });
+  const ub=$('#authOpenBtn'); if(ub && user) ub.textContent = user.name.split(' ')[0];
+}
+function openAuth(){ const m=$('#authModal'); if(m) m.hidden=false; }
+function closeAuth(){ const m=$('#authModal'); if(m) m.hidden=true; }
+document.addEventListener('DOMContentLoaded', buildAuth);
+if(document.readyState!=='loading') buildAuth();
