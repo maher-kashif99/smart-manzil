@@ -10,7 +10,7 @@ const PUBLIC_PAGES = ['login.html','admin.html','security.html'];
 
 let user = store.get('user', null);
 let zones = store.get('zones', [
-  {name:'Zone A', location:'Main Gate — COMSATS Sahiwal', hourly_rate:50},
+  {name:'Zone A', location:'Main Gate', hourly_rate:50},
   {name:'Zone B', location:'Library Block', hourly_rate:40},
   {name:'Zone C', location:'Hostel & Sports Complex', hourly_rate:30}]);
 let slots = store.get('slots', null);
@@ -54,7 +54,7 @@ function render(){
     $('#slotGrid').innerHTML = slots.filter(s=>(!zone||s.zone_name===zone)&&(!q||s.code.toLowerCase().includes(q))).map(s=>`<div class="slot ${s.status}">${s.code}<small>${s.status}</small></div>`).join('') || '<p>No slots match.</p>'; }
   if($('#bSlot')) $('#bSlot').innerHTML = slots.filter(s=>s.status==='available').map(s=>`<option>${s.code}</option>`).join('');
   if($('#myBookings')){ const mine = user ? bookings.filter(b=>b.user_email===user.email) : [];
-    $('#myBookings').innerHTML = mine.length ? mine.map(b=>`<div class="card"><h3>${b.slot_code} — ${b.status}</h3><p>${b.date} · ${b.start_time} · ${b.hours}h · ${b.vehicle_plate}</p><p>Rs ${b.amount} · ${b.payment_method} · ${b.payment_status}</p>${b.status==='active'?`<button class="btn small" onclick="cancelBooking(${b.id})">Cancel Booking</button>`:''}</div>`).join('') : '<p>Abhi koi booking nahi — <a href="book.html" style="color:var(--amber)">pehli booking karo</a>.</p>'; }
+    $('#myBookings').innerHTML = mine.length ? mine.map(b=>`<div class="card"><h3>${b.slot_code} — ${b.status}</h3><p>${b.date} · ${b.start_time} · ${b.hours}h · ${b.vehicle_plate}</p><p>Rs ${b.amount} · ${b.payment_method} · ${b.payment_status}</p>${b.status==='active'?`<button class="btn small" onclick="cancelBooking(${b.id})">Cancel Booking</button>`:''}</div>`).join('') : '<p>No bookings yet — <a href="book.html" style="color:var(--amber)">make your first booking</a>.</p>'; }
   if($('#notifs')) $('#notifs').innerHTML = notifs.slice(0,8).map(n=>`<div>${n.message}<br><small>${n.at||''}</small></div>`).join('') || '<div>No notifications yet.</div>';
   if($('#gateLogs')) $('#gateLogs').innerHTML = gateLogs.slice(0,8).map(g=>`<div>${g.action.toUpperCase()} — ${g.vehicle_plate} · ${g.result} · ${g.at}</div>`).join('') || '<div>No gate activity yet.</div>';
   if($('#complaintList')) $('#complaintList').innerHTML = complaints.map(c=>`<div><strong>${c.subject}</strong> — ${c.status}<br>${c.message}</div>`).join('') || '<div>No complaints yet.</div>';
@@ -81,8 +81,8 @@ on('#signupForm','submit', async e=>{ e.preventDefault();
     if(error){ $('#suMsg').textContent = 'Error: ' + error.message; return; }
     if(data.user){ try{ await sb.from('profiles').insert({id:data.user.id, full_name:name, email, role:'driver'}); }catch(err){}
       if($('#suPlate').value){ try{ await sb.from('vehicles').insert({user_email:email, plate:$('#suPlate').value.trim(), model:$('#suModel').value.trim()}); }catch(err){} } }
-    if(data.session){ user={id:data.user.id, name, email, role:'driver'}; save(); $('#suMsg').textContent='Account ban gaya! Website mein ja rahe hain…'; setTimeout(()=>location.href='index.html', 800); }
-    else { $('#suMsg').textContent='Account ban gaya hai — email confirmation ke baad Login tab se login karo.'; }
+    if(data.session){ user={id:data.user.id, name, email, role:'driver'}; save(); $('#suMsg').textContent='Account created! Redirecting to the website…'; setTimeout(()=>location.href='index.html', 800); }
+    else { $('#suMsg').textContent='Account created — please sign in from the Login tab.'; }
   } else {
     user={name, email, role:'driver'}; if(!users.find(u=>u.email===email)) users.push(user); save(); location.href='index.html';
   }
@@ -92,9 +92,9 @@ on('#loginForm','submit', async e=>{ e.preventDefault();
   const email=$('#liEmail').value.trim(), pw=$('#liPass').value;
   if(sb){
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-    if(error){ $('#liMsg').textContent='Login nahi hua: ' + error.message; return; }
+    if(error){ $('#liMsg').textContent='Sign-in failed: ' + error.message; return; }
     const u=data.user; user={id:u.id, email:u.email, name:u.user_metadata?.full_name||u.email, role:u.user_metadata?.role||'driver'}; save();
-    $('#liMsg').textContent='Login ho gaya! Andar ja rahe hain…'; setTimeout(()=>location.href='index.html', 600);
+    $('#liMsg').textContent='Signed in! Redirecting…'; setTimeout(()=>location.href='index.html', 600);
   } else { user={name:email, email, role:'driver'}; save(); location.href='index.html'; }
 });
 // ADMIN LOGIN — separate page, admin account only
@@ -102,10 +102,10 @@ on('#adminLoginForm','submit', async e=>{ e.preventDefault();
   const email=$('#aEmail').value.trim(), pw=$('#aPass').value;
   if(sb){
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-    if(error){ $('#adminLoginMsg').textContent='Login nahi hua: ' + error.message; return; }
+    if(error){ $('#adminLoginMsg').textContent='Sign-in failed: ' + error.message; return; }
     const u=data.user; const role=u.user_metadata?.role;
-    if(!(email==='admin@smartmanzil.com' || role==='admin')){ await sb.auth.signOut(); user=null; save(); $('#adminLoginMsg').textContent='Ye admin account nahi hai — admin page sirf admin ke liye hai.'; render(); return; }
-    user={id:u.id, email, name:'Admin', role:'admin'}; save(); await loadFromSupabase(); render(); $('#adminLoginMsg').textContent='Admin login successful — panel khul gaya hai.';
+    if(!(email==='admin@smartmanzil.com' || role==='admin')){ await sb.auth.signOut(); user=null; save(); $('#adminLoginMsg').textContent='This is not an admin account. This page is restricted to the administrator.'; render(); return; }
+    user={id:u.id, email, name:'Admin', role:'admin'}; save(); await loadFromSupabase(); render(); $('#adminLoginMsg').textContent='Admin login successful — the admin panel is now open.';
   }
 });
 // SECURITY LOGIN — separate page, security account only
@@ -113,17 +113,17 @@ on('#secLoginForm','submit', async e=>{ e.preventDefault();
   const email=$('#sEmail').value.trim(), pw=$('#sPass').value;
   if(sb){
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-    if(error){ $('#secLoginMsg').textContent='Login nahi hua: ' + error.message; return; }
+    if(error){ $('#secLoginMsg').textContent='Sign-in failed: ' + error.message; return; }
     const u=data.user; const role=u.user_metadata?.role;
-    if(!(email==='security@smartmanzil.com' || role==='security')){ await sb.auth.signOut(); user=null; save(); $('#secLoginMsg').textContent='Ye security account nahi hai.'; render(); return; }
-    user={id:u.id, email, name:'Security', role:'security'}; save(); render(); $('#secLoginMsg').textContent='Security login successful — gate khul gaya hai.';
+    if(!(email==='security@smartmanzil.com' || role==='security')){ await sb.auth.signOut(); user=null; save(); $('#secLoginMsg').textContent='This is not a security staff account.'; render(); return; }
+    user={id:u.id, email, name:'Security', role:'security'}; save(); render(); $('#secLoginMsg').textContent='Security login successful — the gate panel is now open.';
   }
 });
 on('#logoutBtn','click', async ()=>{ if(sb){ try{ await sb.auth.signOut(); }catch(e){} } user=null; save(); location.href='index.html'; });
 
 // BOOKING
 on('#bookForm','submit', async e=>{ e.preventDefault();
-  if(!user){ openAuth(); $('#bookMsg').textContent='Pehle upar wale Login / Sign Up button se login karo — popup khul gaya hai.'; return; }
+  if(!user){ openAuth(); $('#bookMsg').textContent='Please sign in first using the Login / Sign Up button above.'; return; }
   const code=$('#bSlot').value, slot=slots.find(s=>s.code===code); if(!slot){ $('#bookMsg').textContent='No available slot selected.'; return; }
   const zone=zones.find(z=>z.name===slot.zone_name); const hours=+$('#bHours').value; const amount=(zone?.hourly_rate||50)*hours;
   const b={id:Date.now(), user_email:user.email, vehicle_plate:$('#bPlate').value.trim().toUpperCase(), slot_code:code, zone_name:slot.zone_name, date:$('#bDate').value, start_time:$('#bTime').value, hours, amount, payment_method:$('#bPay').value, payment_status:'paid', status:'active'};
@@ -145,7 +145,7 @@ on('#gateForm','submit', async e=>{ e.preventDefault();
 });
 // ADMIN ZONES
 on('#zoneForm','submit', async e=>{ e.preventDefault();
-  if(!isAdmin()){ $('#zoneMsg').textContent='Pehle admin login karo.'; return; }
+  if(!isAdmin()){ $('#zoneMsg').textContent='Please sign in as admin first.'; return; }
   const name=$('#zName').value.trim(); if(zones.find(z=>z.name===name)){ $('#zoneMsg').textContent='Zone already exists.'; return; }
   const z={name, location:$('#zLoc').value.trim(), hourly_rate:+$('#zRate').value}; zones.push(z);
   for(let i=1;i<=+$('#zCount').value;i++) slots.push({code:`${name}-${String(i).padStart(2,'0')}`, zone_name:name, status:'available'});
@@ -177,9 +177,9 @@ function buildAuth(){
     <div class="logo" style="margin-bottom:6px">SMART<span>MANZIL</span></div>
     <div class="tabs"><button class="btn small" id="mTabSignup" type="button">Sign Up</button><button class="btn small ghost" id="mTabLogin" type="button">Login</button></div>
     <form id="mSignupForm">
-      <label>Full name<input required id="mSuName" placeholder="Kashif Ali"></label>
+      <label>Full name<input required id="mSuName" placeholder="Full name"></label>
       <label>Email<input required type="email" id="mSuEmail" placeholder="you@example.com"></label>
-      <label>Password<input required type="password" id="mSuPass" placeholder="Kam az kam 6 characters"></label>
+      <label>Password<input required type="password" id="mSuPass" placeholder="Minimum 6 characters"></label>
       <label>Vehicle plate (optional)<input id="mSuPlate" placeholder="LEA-1234"></label>
       <button class="btn big" type="submit">Create My Account</button>
       <p class="msg" id="mSuMsg" role="status"></p>
@@ -190,7 +190,7 @@ function buildAuth(){
       <button class="btn big" type="submit">Login</button>
       <p class="msg" id="mLiMsg" role="status"></p>
     </form>
-    <p class="hint">Ye sirf users ke liye hai. Admin aur Security ke login un ke alag pages par hain (neeche footer mein).</p>
+    <p class="hint">For registered users. Admin and Security staff sign in from their separate pages, linked in the footer.</p>
   </div>`;
   document.body.appendChild(m);
   $('#authClose').addEventListener('click', closeAuth);
@@ -204,15 +204,15 @@ function buildAuth(){
       if(error){ $('#mSuMsg').textContent='Error: ' + error.message; return; }
       if(data.user){ try{ await sb.from('profiles').insert({id:data.user.id, full_name:name, email, role:'driver'}); }catch(err){}
         if($('#mSuPlate').value){ try{ await sb.from('vehicles').insert({user_email:email, plate:$('#mSuPlate').value.trim()}); }catch(err){} } }
-      if(data.session){ user={id:data.user.id, name, email, role:'driver'}; save(); render(); closeAuth(); alert('Account ban gaya — welcome, ' + name + '!'); }
-      else $('#mSuMsg').textContent='Account ban gaya — ab Login tab se login karo.';
+      if(data.session){ user={id:data.user.id, name, email, role:'driver'}; save(); render(); closeAuth(); alert('Account created — welcome, ' + name + '!'); }
+      else $('#mSuMsg').textContent='Account created — please sign in from the Login tab.';
     } else { user={name, email, role:'driver'}; save(); render(); closeAuth(); }
   });
   $('#mLoginForm').addEventListener('submit', async e=>{ e.preventDefault();
     const email=$('#mLiEmail').value.trim(), pw=$('#mLiPass').value;
     if(sb){
       const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-      if(error){ $('#mLiMsg').textContent='Login nahi hua: ' + error.message; return; }
+      if(error){ $('#mLiMsg').textContent='Sign-in failed: ' + error.message; return; }
       const u=data.user; user={id:u.id, email:u.email, name:u.user_metadata?.full_name||u.email, role:u.user_metadata?.role||'driver'}; save(); render(); closeAuth();
     } else { user={name:email, email, role:'driver'}; save(); render(); closeAuth(); }
   });
